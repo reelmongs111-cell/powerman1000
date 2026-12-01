@@ -4,9 +4,21 @@ import { BUSINESS_INFO, EXTERNAL_SHOP_URL, FAQ_ITEMS, NAV_LINKS, POLICY_DOCS } f
 
 type PolicyModalType = 'privacy' | 'terms' | null;
 
-export function FaqAndContactSection() {
+interface FaqAndContactSectionProps {
+  routePolicyModal?: PolicyModalType;
+  onNavigate?: (path: string, sectionId?: string, scroll?: boolean) => void;
+}
+
+export function FaqAndContactSection({
+  routePolicyModal = null,
+  onNavigate,
+}: FaqAndContactSectionProps) {
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0].id);
-  const [policyModal, setPolicyModal] = useState<PolicyModalType>(null);
+  const [policyModal, setPolicyModal] = useState<PolicyModalType>(routePolicyModal);
+
+  useEffect(() => {
+    setPolicyModal(routePolicyModal);
+  }, [routePolicyModal]);
 
   // 문의 폼 입력 상태
   const [name, setName] = useState('');
@@ -15,10 +27,22 @@ export function FaqAndContactSection() {
   const [message, setMessage] = useState('');
   const [agreed, setAgreed] = useState(false);
 
+  const openPolicy = (type: 'privacy' | 'terms') => {
+    setPolicyModal(type);
+    onNavigate?.(`/${type}`, undefined, false);
+  };
+
+  const closePolicy = () => {
+    setPolicyModal(null);
+    if (window.location.pathname === '/privacy' || window.location.pathname === '/terms') {
+      onNavigate?.('/', undefined, false);
+    }
+  };
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && policyModal) {
-        setPolicyModal(null);
+        closePolicy();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -109,13 +133,25 @@ export function FaqAndContactSection() {
 
                 <div className="mt-7 flex flex-wrap gap-3">
                   <a
-                    href="#products"
+                    href="/products"
+                    onClick={(e) => {
+                      if (onNavigate) {
+                        e.preventDefault();
+                        onNavigate('/products', 'products');
+                      }
+                    }}
                     className="inline-flex min-h-[44px] items-center justify-center bg-[#132033] px-6 py-3 text-sm font-semibold text-[#F7F5F0] transition-colors hover:bg-[#1D2E47]"
                   >
                     제품 정보 다시 보기
                   </a>
                   <a
-                    href="#categories"
+                    href="/health"
+                    onClick={(e) => {
+                      if (onNavigate) {
+                        e.preventDefault();
+                        onNavigate('/health', 'categories');
+                      }
+                    }}
                     className="inline-flex min-h-[44px] items-center justify-center border border-[#132033]/25 bg-[#FCFBF8] px-6 py-3 text-sm font-semibold text-[#132033] transition-colors hover:bg-[#EBE6DC]"
                   >
                     건강 정보 카테고리
@@ -292,7 +328,13 @@ export function FaqAndContactSection() {
           <div className="flex flex-col justify-between gap-8 border-b border-[#F7F5F0]/15 pb-8 md:flex-row md:items-start">
             <div className="max-w-sm">
               <a
-                href="#top"
+                href="/"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate('/', 'top');
+                  }
+                }}
                 className="font-serif text-xl font-bold text-[#FCFBF8]"
               >
                 정력원
@@ -309,6 +351,12 @@ export function FaqAndContactSection() {
                 <a
                   key={link.id}
                   href={link.href}
+                  onClick={(e) => {
+                    if (onNavigate) {
+                      e.preventDefault();
+                      onNavigate(link.href, link.sectionId);
+                    }
+                  }}
                   className="text-[#E2E8F0] underline-offset-4 hover:text-[#FCFBF8] hover:underline"
                 >
                   {link.label}
@@ -327,13 +375,16 @@ export function FaqAndContactSection() {
                   개인정보처리방침
                 </a>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => setPolicyModal('privacy')}
-                  className="min-h-[36px] text-[#CBD5E1] underline-offset-4 hover:underline"
+                <a
+                  href="/privacy"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openPolicy('privacy');
+                  }}
+                  className="inline-flex min-h-[36px] items-center text-[#CBD5E1] underline-offset-4 hover:underline"
                 >
                   개인정보처리방침
-                </button>
+                </a>
               )}
 
               <span aria-hidden="true">·</span>
@@ -346,14 +397,35 @@ export function FaqAndContactSection() {
                   이용약관
                 </a>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => setPolicyModal('terms')}
-                  className="min-h-[36px] text-[#CBD5E1] underline-offset-4 hover:underline"
+                <a
+                  href="/terms"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openPolicy('terms');
+                  }}
+                  className="inline-flex min-h-[36px] items-center text-[#CBD5E1] underline-offset-4 hover:underline"
                 >
                   이용약관
-                </button>
+                </a>
               )}
+
+              <span aria-hidden="true">·</span>
+
+              <a
+                href="/sitemap.xml"
+                className="inline-flex min-h-[36px] items-center text-[#CBD5E1] underline-offset-4 hover:underline"
+              >
+                사이트맵
+              </a>
+
+              <span aria-hidden="true">·</span>
+
+              <a
+                href="/rss.xml"
+                className="inline-flex min-h-[36px] items-center text-[#CBD5E1] underline-offset-4 hover:underline"
+              >
+                RSS
+              </a>
             </div>
 
             {BUSINESS_INFO.published ? (
@@ -386,7 +458,7 @@ export function FaqAndContactSection() {
           aria-modal="true"
           aria-labelledby="policy-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#132033]/60 p-4"
-          onClick={() => setPolicyModal(null)}
+          onClick={closePolicy}
         >
           <div
             className="w-full max-w-lg border border-[#132033]/20 bg-[#FCFBF8] p-6 sm:p-8"
@@ -401,7 +473,7 @@ export function FaqAndContactSection() {
               </h3>
               <button
                 type="button"
-                onClick={() => setPolicyModal(null)}
+                onClick={closePolicy}
                 aria-label="창 닫기"
                 className="inline-flex h-10 w-10 items-center justify-center border border-[#132033]/15 text-[#132033] hover:bg-[#EBE6DC]"
               >
@@ -434,7 +506,7 @@ export function FaqAndContactSection() {
             <div className="mt-6 flex justify-end border-t border-[#132033]/12 pt-4">
               <button
                 type="button"
-                onClick={() => setPolicyModal(null)}
+                onClick={closePolicy}
                 className="min-h-[44px] bg-[#132033] px-5 py-2.5 text-xs font-semibold text-[#F7F5F0] hover:bg-[#1D2E47]"
               >
                 확인

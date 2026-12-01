@@ -1,12 +1,35 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { HEALTH_CATEGORIES } from '../data/siteConfig';
 
-export function HealthCategoriesSection() {
-  const [selectedId, setSelectedId] = useState<string>(HEALTH_CATEGORIES[0].id);
+interface HealthCategoriesSectionProps {
+  routeCategoryId?: string;
+  onNavigate?: (path: string, sectionId?: string, scroll?: boolean) => void;
+}
+
+export function HealthCategoriesSection({
+  routeCategoryId,
+  onNavigate,
+}: HealthCategoriesSectionProps) {
+  const [selectedId, setSelectedId] = useState<string>(
+    routeCategoryId && HEALTH_CATEGORIES.some((c) => c.id === routeCategoryId)
+      ? routeCategoryId
+      : HEALTH_CATEGORIES[0].id
+  );
+
+  useEffect(() => {
+    if (routeCategoryId && HEALTH_CATEGORIES.some((c) => c.id === routeCategoryId)) {
+      setSelectedId(routeCategoryId);
+    }
+  }, [routeCategoryId]);
 
   const activeCategory =
     HEALTH_CATEGORIES.find((cat) => cat.id === selectedId) ?? HEALTH_CATEGORIES[0];
+
+  const handleSelectCategory = (id: string) => {
+    setSelectedId(id);
+    onNavigate?.(`/health/${id}`, undefined, false);
+  };
 
   return (
     <section
@@ -41,7 +64,7 @@ export function HealthCategoriesSection() {
                   aria-selected={isSelected}
                   aria-controls={`category-panel-${category.id}`}
                   id={`category-tab-${category.id}`}
-                  onClick={() => setSelectedId(category.id)}
+                  onClick={() => handleSelectCategory(category.id)}
                   className={`flex min-h-[68px] w-full items-center justify-between gap-4 px-4 py-4 text-left transition-colors sm:px-5 ${
                     isSelected
                       ? 'bg-[#132033] text-[#F7F5F0]'

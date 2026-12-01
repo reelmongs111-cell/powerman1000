@@ -4,6 +4,7 @@ export interface NavLinkItem {
   id: string;
   label: string;
   href: string;
+  sectionId: string;
 }
 
 export interface PromoBannerSlot {
@@ -55,12 +56,12 @@ export interface FaqItem {
 }
 
 export const NAV_LINKS: NavLinkItem[] = [
-  { id: 'about', label: '정력원 소개', href: '#about' },
-  { id: 'products', label: '제품 정보', href: '#products' },
-  { id: 'categories', label: '건강 정보', href: '#categories' },
-  { id: 'values', label: '핵심 가치', href: '#values' },
-  { id: 'faq', label: 'FAQ', href: '#faq' },
-  { id: 'contact', label: '고객센터', href: '#contact' },
+  { id: 'about', label: '정력원 소개', href: '/about', sectionId: 'about' },
+  { id: 'products', label: '제품 정보', href: '/products', sectionId: 'products' },
+  { id: 'categories', label: '건강 정보', href: '/health', sectionId: 'categories' },
+  { id: 'values', label: '핵심 가치', href: '/about', sectionId: 'values' },
+  { id: 'faq', label: 'FAQ', href: '/faq', sectionId: 'faq' },
+  { id: 'contact', label: '고객센터', href: '/contact', sectionId: 'contact' },
 ];
 
 /**

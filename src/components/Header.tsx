@@ -2,7 +2,11 @@ import { useState, useEffect } from 'react';
 import { ArrowUp, Menu, X } from 'lucide-react';
 import { EXTERNAL_SHOP_URL, NAV_LINKS, TOP_PROMO_BANNERS } from '../data/siteConfig';
 
-export function Header() {
+interface HeaderProps {
+  onNavigate: (path: string, sectionId?: string) => void;
+}
+
+export function Header({ onNavigate }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const verifiedBanners = TOP_PROMO_BANNERS.filter((banner) => banner.verified);
@@ -17,8 +21,14 @@ export function Header() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileMenuOpen]);
 
-  const handleNavClick = () => {
+  const handleNavClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    path: string,
+    sectionId?: string
+  ) => {
+    event.preventDefault();
     setMobileMenuOpen(false);
+    onNavigate(path, sectionId);
   };
 
   return (
@@ -66,7 +76,8 @@ export function Header() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:gap-8 lg:px-8">
           {/* Zone 1: 브랜드 워드마크 (단일 텍스트 요소) */}
           <a
-            href="#top"
+            href="/"
+            onClick={(e) => handleNavClick(e, '/', 'top')}
             className="shrink-0 whitespace-nowrap font-serif text-xl font-bold tracking-tight text-[#132033]"
           >
             정력원
@@ -81,6 +92,7 @@ export function Header() {
               <a
                 key={item.id}
                 href={item.href}
+                onClick={(e) => handleNavClick(e, item.href, item.sectionId)}
                 className="shrink-0 whitespace-nowrap py-1 text-sm font-medium text-[#374151] underline-offset-4 transition-colors hover:text-[#132033] hover:underline"
               >
                 {item.label}
@@ -125,7 +137,7 @@ export function Header() {
                 <li key={item.id}>
                   <a
                     href={item.href}
-                    onClick={handleNavClick}
+                    onClick={(e) => handleNavClick(e, item.href, item.sectionId)}
                     className="flex min-h-[44px] items-center justify-between py-2 text-base font-medium text-[#18202A] hover:text-[#8C6D32]"
                   >
                     <span>{item.label}</span>
@@ -138,7 +150,7 @@ export function Header() {
                 href={EXTERNAL_SHOP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={handleNavClick}
+                onClick={() => setMobileMenuOpen(false)}
                 className="flex min-h-[48px] w-full items-center justify-center gap-2 border-2 border-[#C8A24A] bg-[#132033] px-5 py-3 text-base font-bold text-[#FCFBF8] transition-colors hover:border-[#E2BE68] hover:bg-[#1D2E47]"
               >
                 <span>정력원바로가기</span>

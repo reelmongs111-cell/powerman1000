@@ -2,19 +2,45 @@ import { useState, useEffect } from 'react';
 import { ArrowUp, ChevronRight, ShieldAlert, X } from 'lucide-react';
 import { EXTERNAL_SHOP_URL, PRODUCT_ITEMS, type ProductSlotItem } from '../data/siteConfig';
 
-export function ProductsSection() {
+interface ProductsSectionProps {
+  routeProductId?: string;
+  onNavigate?: (path: string, sectionId?: string, scroll?: boolean) => void;
+}
+
+export function ProductsSection({ routeProductId, onNavigate }: ProductsSectionProps) {
   const [selectedFilter, setSelectedFilter] = useState<string>('all');
-  const [activeProduct, setActiveProduct] = useState<ProductSlotItem | null>(null);
+  const [activeProduct, setActiveProduct] = useState<ProductSlotItem | null>(() =>
+    routeProductId ? (PRODUCT_ITEMS.find((item) => item.id === routeProductId) ?? null) : null
+  );
+
+  useEffect(() => {
+    if (routeProductId) {
+      const matched = PRODUCT_ITEMS.find((item) => item.id === routeProductId) ?? null;
+      setActiveProduct(matched);
+    }
+  }, [routeProductId]);
 
   const visibleProducts =
     selectedFilter === 'all'
       ? PRODUCT_ITEMS
       : PRODUCT_ITEMS.filter((item) => item.id === selectedFilter);
 
+  const openProductModal = (product: ProductSlotItem) => {
+    setActiveProduct(product);
+    onNavigate?.(`/products/${product.id}`, undefined, false);
+  };
+
+  const closeProductModal = () => {
+    setActiveProduct(null);
+    if (window.location.pathname.startsWith('/products/')) {
+      onNavigate?.('/products', undefined, false);
+    }
+  };
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && activeProduct) {
-        setActiveProduct(null);
+        closeProductModal();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -136,7 +162,7 @@ export function ProductsSection() {
               <div className="mx-6 mb-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#132033]/10 pt-4 sm:mx-7 sm:mb-7">
                 <button
                   type="button"
-                  onClick={() => setActiveProduct(product)}
+                  onClick={() => openProductModal(product)}
                   className="inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-[#132033] underline-offset-4 transition-colors hover:text-[#8C6D32] hover:underline"
                 >
                   <span>안내 기준 및 확인 상태 보기</span>
@@ -180,7 +206,7 @@ export function ProductsSection() {
           aria-modal="true"
           aria-labelledby="product-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#132033]/60 p-4"
-          onClick={() => setActiveProduct(null)}
+          onClick={closeProductModal}
         >
           <div
             className="max-h-[90vh] w-full max-w-lg overflow-y-auto border border-[#132033]/20 bg-[#FCFBF8] p-6 sm:p-8"
@@ -200,7 +226,7 @@ export function ProductsSection() {
               </div>
               <button
                 type="button"
-                onClick={() => setActiveProduct(null)}
+                onClick={closeProductModal}
                 aria-label="창 닫기"
                 className="inline-flex h-10 w-10 items-center justify-center border border-[#132033]/15 text-[#132033] hover:bg-[#EBE6DC]"
               >
@@ -243,7 +269,7 @@ export function ProductsSection() {
             <div className="mt-7 flex flex-wrap justify-end gap-3 border-t border-[#132033]/12 pt-5">
               <button
                 type="button"
-                onClick={() => setActiveProduct(null)}
+                onClick={closeProductModal}
                 className="min-h-[44px] border border-[#132033]/20 bg-[#FCFBF8] px-5 py-2.5 text-xs font-semibold text-[#132033] hover:bg-[#EBE6DC]"
               >
                 닫기
